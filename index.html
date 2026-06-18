@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DMR Test Project Tracker</title>
+</head>
+<body>
+<div id="app-root">
+<style>
+  #app-root * { box-sizing: border-box; margin: 0; padding: 0; }
+  #app-root {
+    --bg1: #F5F6F8; --bg2: #EAEDF0; --surface: #FFFFFF; --surface2: #FAFBFC;
+    --ink: #1A2026; --soft: #586470; --faint: #9AA4AE; --line: #E4E8EB; --line2: #D6DBDF;
+    --accent: #11806A; --accent-bg: #E4F1ED; --accent-dk: #0C6957;
+    --warn: #BE4528; --warn-bg: #FBE9E4; --blue: #2E6FB7; --indigo: #6E59C0; --green: #1E9466; --amber: #C2851A; --slate: #899099;
+    --sh-sm: 0 1px 2px rgba(20,30,40,.05), 0 1px 1px rgba(20,30,40,.04);
+    --sh-md: 0 6px 20px rgba(20,30,40,.09), 0 2px 6px rgba(20,30,40,.05);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink); -webkit-font-smoothing: antialiased;
+  }
+  #app-root { background: #ECEFF2; background-image: radial-gradient(135% 90% at 50% -14%, #FCFDFE 0%, rgba(252,253,254,0) 54%); background-attachment: fixed; min-height: 100vh; }
+  #app-root .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+  #app-root .bi { display: inline-flex; flex-direction: column; line-height: 1.2; }
+  #app-root .bi .z { }
+  #app-root .bi .e { font-family: ui-monospace, Menlo, monospace; font-size: 9.5px; letter-spacing: .8px; text-transform: uppercase; color: var(--faint); margin-top: 3px; }
+  #app-root .en { font-family: ui-monospace, Menlo, monospace; font-size: 9px; letter-spacing: .5px; color: var(--faint); text-transform: uppercase; }
+  #app-root .wrap { max-width: 1200px; margin: 0 auto; padding: 30px 28px 76px; }
+
+  #app-root header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+  #app-root .brand { display: flex; align-items: center; gap: 14px; }
+  #app-root .brand svg { border-radius: 11px; box-shadow: 0 3px 9px rgba(17,128,106,.30); }
+  #app-root .eyebrow { font-family: ui-monospace, Menlo, monospace; font-size: 10px; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
+  #app-root h1 { font-size: 24px; font-weight: 690; letter-spacing: -0.5px; line-height: 1.04; }
+  #app-root .subtitle { font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; letter-spacing: .5px; color: var(--faint); margin-top: 5px; text-transform: uppercase; }
+  #app-root .head-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #app-root .seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 10px; overflow: hidden; background: var(--surface); box-shadow: var(--sh-sm); }
+  #app-root .seg button { font: inherit; font-size: 13px; font-weight: 560; padding: 8px 17px; border: none; background: transparent; color: var(--soft); cursor: pointer; transition: background .15s, color .15s; }
+  #app-root .seg button.on { background: var(--accent); color: #fff; }
+  #app-root input[type=search] { font: inherit; font-size: 13px; padding: 9px 13px; border: 1px solid var(--line2); border-radius: 10px; background: var(--surface); width: 248px; color: var(--ink); box-shadow: var(--sh-sm); }
+  #app-root input[type=search]:focus { outline: 3px solid var(--accent-bg); border-color: var(--accent); }
+  #app-root .btn { font: inherit; font-size: 13px; font-weight: 560; padding: 9px 15px; border-radius: 10px; border: 1px solid var(--line2); background: var(--surface); color: var(--ink); cursor: pointer; box-shadow: var(--sh-sm); transition: border-color .15s, transform .1s; }
+  #app-root .btn:hover { border-color: var(--faint); }
+  #app-root .btn:active { transform: translateY(1px); }
+  #app-root .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #app-root .btn-primary:hover { background: var(--accent-dk); border-color: var(--accent-dk); }
+
+  #app-root .stats { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 24px; }
+  #app-root .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 9px 14px; display: flex; align-items: center; gap: 9px; box-shadow: var(--sh-sm); }
+  #app-root .stat b { font-size: 18px; font-weight: 690; font-variant-numeric: tabular-nums; }
+  #app-root .stat .lbl { font-size: 12px; color: var(--soft); }
+  #app-root .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+  #app-root .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; }
+  #app-root .col { background: rgba(255,255,255,.46); border: 1px solid #E6EAED; border-radius: 14px; padding: 11px; min-height: 120px; }
+  #app-root .col-head { display: flex; align-items: center; gap: 9px; padding: 6px 7px 13px; }
+  #app-root .col-head .bar { width: 8px; height: 8px; border-radius: 3px; flex-shrink: 0; }
+  #app-root .col-head .z { font-size: 13px; font-weight: 660; }
+  #app-root .col-head .ct { margin-left: auto; font-size: 12px; color: var(--soft); font-variant-numeric: tabular-nums; font-family: ui-monospace, monospace; }
+  #app-root .card { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 12px 13px; margin-bottom: 10px; cursor: pointer; box-shadow: 0 1px 2px rgba(22,32,42,.05); transition: box-shadow .16s, transform .16s, border-color .16s; position: relative; overflow: hidden; }
+  #app-root .card:before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--pc, var(--slate)); }
+  #app-root .card:hover { box-shadow: 0 12px 30px rgba(22,32,42,.10), 0 2px 6px rgba(22,32,42,.05); transform: translateY(-3px); border-color: #D3D9DE; }
+  #app-root .card .crow { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+  #app-root .card .code { font-size: 10px; letter-spacing: .6px; color: var(--faint); }
+  #app-root .card .nm { font-size: 14.5px; font-weight: 630; line-height: 1.32; margin: 0 0 4px; letter-spacing: -.25px; }
+  #app-root .card .psubname { font-size: 11px; color: var(--faint); margin-bottom: 9px; font-family: ui-monospace, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #app-root .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--soft); }
+  #app-root .chip { background: #F1F4F6; border-radius: 6px; padding: 2px 8px; font-size: 11px; color: var(--soft); }
+  #app-root .chip.low { background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+  #app-root .chip.high { background: #E2F2EA; color: #1A8159; font-weight: 600; }
+  #app-root .chip.divbadge { font-weight: 700; letter-spacing: .4px; }
+  #app-root .prio { display: inline-flex; align-items: center; gap: 5px; font-weight: 580; }
+  #app-root .date { font-family: ui-monospace, Menlo, monospace; font-size: 11px; background: #F2F4F6; border-radius: 5px; padding: 1px 6px; }
+  #app-root .date.over { color: var(--warn); background: var(--warn-bg); }
+  #app-root .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+  #app-root .prog { margin-top: 10px; height: 5px; background: #EDF0F2; border-radius: 3px; overflow: hidden; }
+  #app-root .prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), #18a589); border-radius: 3px; }
+  #app-root .prog-lbl { font-size: 10.5px; color: var(--faint); margin-top: 5px; font-family: ui-monospace, monospace; }
+  #app-root .empty { text-align: center; color: var(--faint); font-size: 12px; padding: 18px 8px; line-height: 1.6; }
+
+  #app-root .dash-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 15px; }
+  #app-root .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 15px; padding: 18px 19px; box-shadow: 0 1px 3px rgba(22,32,42,.05); position: relative; overflow: hidden; }
+  #app-root .kpi:after { content: ''; position: absolute; left: 19px; bottom: 15px; width: 26px; height: 2px; border-radius: 2px; background: var(--accent); opacity: .35; }
+  #app-root .kpi.alert:after { background: var(--warn); }
+  #app-root .kpi .v { font-size: 29px; font-weight: 700; letter-spacing: -.6px; line-height: 1; font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, monospace; }
+  #app-root .kpi .v small { font-size: 14px; color: var(--faint); font-weight: 600; }
+  #app-root .kpi .l { margin-top: 12px; }
+  #app-root .kpi .l .z { font-size: 12px; color: var(--soft); display: block; }
+  #app-root .kpi .l .e { font-size: 9px; }
+  #app-root .kpi.alert .v { color: var(--warn); }
+  #app-root .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(268px, 1fr)); gap: 13px; }
+  #app-root .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 15px; padding: 19px; box-shadow: 0 1px 3px rgba(22,32,42,.05); }
+  #app-root .panel.full { grid-column: 1 / -1; }
+  #app-root .panel h3 { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 17px; }
+  #app-root .panel h3 .z { font-size: 13px; font-weight: 660; }
+  #app-root .panel h3 .e { font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .6px; text-transform: uppercase; color: var(--faint); margin-top: 3px; }
+  #app-root .panel h3 .n { margin-left: auto; font-family: ui-monospace, monospace; font-size: 10px; color: var(--faint); font-weight: 500; padding-top: 2px; }
+  #app-root .donut-wrap { display: flex; gap: 16px; align-items: center; }
+  #app-root .legend { display: flex; flex-direction: column; gap: 8px; font-size: 12px; flex: 1; }
+  #app-root .legend .lg { display: flex; align-items: center; gap: 8px; color: var(--soft); }
+  #app-root .legend .lg b { margin-left: auto; font-variant-numeric: tabular-nums; font-family: ui-monospace, monospace; color: var(--ink); }
+  #app-root .hbars { display: flex; flex-direction: column; gap: 12px; }
+  #app-root .hbar .top { display: flex; justify-content: space-between; align-items: flex-end; font-size: 12px; margin-bottom: 6px; color: var(--soft); gap: 10px; }
+  #app-root .hbar .top .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #app-root .hbar .top b { color: var(--ink); font-variant-numeric: tabular-nums; font-family: ui-monospace, monospace; flex-shrink: 0; }
+  #app-root .hbar .track { height: 9px; background: #EDF0F2; border-radius: 5px; overflow: hidden; }
+  #app-root .hbar .fill { height: 100%; border-radius: 5px; }
+  #app-root .mini-empty { font-size: 11.5px; color: var(--faint); font-family: ui-monospace, monospace; padding: 8px 2px; }
+  #app-root .hbar .amt { display: inline-flex; align-items: baseline; gap: 7px; }
+  #app-root .sharepct { font-size: 10.5px; color: var(--faint); font-family: ui-monospace, monospace; }
+  #app-root .sbar { display: flex; height: 18px; border-radius: 9px; overflow: hidden; background: #EDF0F2; }
+  #app-root .sbar .sseg { height: 100%; }
+  #app-root .slegend { display: flex; gap: 9px 16px; flex-wrap: wrap; margin-top: 14px; font-size: 12px; color: var(--soft); }
+  #app-root .slegend .sl { display: inline-flex; align-items: center; gap: 6px; }
+  #app-root .slegend .sl b { font-family: ui-monospace, monospace; color: var(--ink); font-variant-numeric: tabular-nums; }
+  #app-root .slegend .slp { font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--faint); }
+  #app-root .hmap { display: grid; gap: 4px; align-items: stretch; }
+  #app-root .hm-corner { }
+  #app-root .hm-ch { font-size: 10px; color: var(--soft); text-align: center; font-weight: 600; display: flex; align-items: center; justify-content: center; padding: 0 2px 4px; line-height: 1.25; }
+  #app-root .hm-rh { font-size: 11.5px; color: var(--soft); display: flex; align-items: center; gap: 6px; padding-right: 8px; font-weight: 560; white-space: nowrap; }
+  #app-root .hm-cell { min-height: 32px; border-radius: 7px; background: #F1F4F6; display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums; color: var(--faint); font-size: 13px; }
+  #app-root .proj-list { display: flex; flex-direction: column; gap: 14px; }
+  #app-root .proj-row { display: flex; align-items: center; gap: 13px; }
+  #app-root .proj-row .pi { min-width: 0; flex: 1; }
+  #app-root .proj-row .pn { font-size: 13.5px; font-weight: 580; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.1px; }
+  #app-root .proj-row .psub { font-size: 10.5px; color: var(--faint); margin-top: 3px; display: flex; gap: 8px; align-items: center; }
+  #app-root .proj-row .ptrack { flex: 0 0 30%; height: 9px; background: #EDF0F2; border-radius: 5px; overflow: hidden; }
+  #app-root .proj-row .pfill { height: 100%; border-radius: 5px; }
+  #app-root .proj-row .ppct { font-family: ui-monospace, monospace; font-size: 12px; color: var(--soft); width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+  #app-root .vlegend { display: flex; gap: 16px; font-size: 11.5px; color: var(--soft); margin-top: 12px; justify-content: center; }
+  #app-root .vlegend span { display: inline-flex; align-items: center; gap: 6px; }
+  #app-root .empty-dash { text-align: center; color: var(--faint); padding: 56px 16px; font-size: 13px; line-height: 1.8; }
+
+  #app-root .overlay { position: fixed; inset: 0; background: rgba(18,26,34,.46); backdrop-filter: blur(2px); display: flex; justify-content: center; align-items: flex-start; padding: 42px 16px; overflow-y: auto; z-index: 50; }
+  #app-root .modal { background: var(--surface); border-radius: 18px; width: 100%; max-width: 620px; padding: 26px 28px; box-shadow: 0 28px 80px rgba(0,0,0,.30); }
+  #app-root .modal h2 { font-size: 18px; font-weight: 670; letter-spacing: -.3px; }
+  #app-root .modal .sub { font-size: 11px; color: var(--faint); margin-bottom: 4px; font-family: ui-monospace, monospace; letter-spacing: .5px; margin-top: 3px; }
+  #app-root .field { margin-bottom: 14px; }
+  #app-root .field label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 580; color: var(--soft); }
+  #app-root .field label .e { font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .5px; text-transform: uppercase; color: var(--faint); margin-left: 6px; }
+  #app-root .field input, #app-root .field select, #app-root .field textarea { font: inherit; font-size: 13.5px; width: 100%; padding: 9px 11px; border: 1px solid var(--line2); border-radius: 9px; background: var(--surface); color: var(--ink); transition: border-color .15s; }
+  #app-root .field input:focus, #app-root .field select:focus, #app-root .field textarea:focus { outline: 3px solid var(--accent-bg); border-color: var(--accent); }
+  #app-root .field textarea { resize: vertical; min-height: 58px; line-height: 1.5; }
+  #app-root .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+  #app-root .sec-title { margin: 6px 0 13px; display: flex; align-items: center; gap: 9px; padding-top: 4px; }
+  #app-root .sec-title:before { content: ''; width: 4px; height: 15px; border-radius: 3px; background: var(--accent); flex-shrink: 0; }
+  #app-root .sec-title .z { font-size: 13px; font-weight: 670; color: var(--ink); letter-spacing: -.1px; }
+  #app-root .sec-title .e { font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .6px; text-transform: uppercase; color: var(--faint); }
+  #app-root .sec-title .n { font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--faint); margin-left: auto; }
+  #app-root .box { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--surface2); }
+  #app-root .task { display: flex; align-items: center; gap: 9px; padding: 5px; }
+  #app-root .task input[type=checkbox] { width: 15px; height: 15px; accent-color: var(--accent); }
+  #app-root .task span { flex: 1; font-size: 13px; }
+  #app-root .task span.done { text-decoration: line-through; color: var(--faint); }
+  #app-root .x { color: var(--faint); cursor: pointer; font-size: 16px; padding: 0 4px; line-height: 1; }
+  #app-root .x:hover { color: var(--warn); }
+  #app-root .inline-add { display: flex; gap: 6px; margin-top: 8px; }
+  #app-root .inline-add input { flex: 1; font: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid var(--line2); border-radius: 8px; }
+  #app-root .att { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+  #app-root .att:last-child { border-bottom: none; }
+  #app-root .att-thumb { width: 36px; height: 36px; border-radius: 7px; object-fit: cover; background: #F1F4F6; flex-shrink: 0; }
+  #app-root .att-ic { width: 36px; height: 36px; border-radius: 7px; background: #EEF2F4; display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 600; color: var(--soft); flex-shrink: 0; font-family: ui-monospace, monospace; }
+  #app-root .att-body { flex: 1; min-width: 0; }
+  #app-root .att-body a, #app-root .att-body .fname { font-size: 13px; color: var(--accent); text-decoration: none; cursor: pointer; word-break: break-all; font-weight: 550; }
+  #app-root .att-body .sz { font-size: 10.5px; color: var(--faint); font-family: ui-monospace, monospace; margin-top: 2px; }
+  #app-root .att-actions { display: flex; gap: 8px; margin: 9px 0 2px; }
+
+  #app-root .flagseg { display: inline-flex; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; }
+  #app-root .flagseg button { font: inherit; font-size: 12px; font-weight: 560; padding: 6px 13px; border: none; background: var(--surface); color: var(--soft); cursor: pointer; }
+  #app-root .flagseg button.on.hi { background: #E2F2EA; color: #1A8159; }
+  #app-root .flagseg button.on.lo { background: var(--warn-bg); color: var(--warn); }
+  #app-root .flag { border: 1px solid var(--line); border-left-width: 3px; border-radius: 9px; padding: 10px 11px; margin-bottom: 8px; }
+  #app-root .flag.high { border-left-color: var(--green); }
+  #app-root .flag.low.open { border-left-color: var(--amber); }
+  #app-root .flag.low.resolved { border-left-color: var(--green); background: var(--surface2); }
+  #app-root .flag-top { display: flex; align-items: center; gap: 8px; }
+  #app-root .flag-top .it { font-size: 13px; font-weight: 620; flex: 1; }
+  #app-root .badge { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 10px; display: inline-flex; align-items: center; gap: 4px; }
+  #app-root .badge.high { background: #E2F2EA; color: #1A8159; }
+  #app-root .badge.low { background: var(--warn-bg); color: var(--warn); }
+  #app-root .badge.resolved { background: #E2F2EA; color: #1A8159; }
+  #app-root .flag-desc { font-size: 12px; color: var(--soft); margin-top: 6px; line-height: 1.5; white-space: pre-wrap; }
+  #app-root .flag-res { font-size: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line2); line-height: 1.5; }
+  #app-root .flag-res b { color: #1A8159; font-weight: 600; }
+  #app-root .flag-foot { display: flex; gap: 8px; align-items: center; margin-top: 9px; }
+  #app-root .flag-foot time { font-family: ui-monospace, monospace; font-size: 10px; color: var(--faint); margin-left: auto; }
+  #app-root .mini { font: inherit; font-size: 12px; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line2); background: var(--surface); cursor: pointer; color: var(--ink); }
+  #app-root .mini.go { border-color: var(--accent); color: var(--accent); }
+  #app-root .log { max-height: 140px; overflow-y: auto; }
+  #app-root .log-item { font-size: 12.5px; padding: 7px 0; border-bottom: 1px solid var(--line); line-height: 1.5; }
+  #app-root .log-item:last-child { border-bottom: none; }
+  #app-root .log-item time { font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--faint); display: block; margin-bottom: 2px; }
+  #app-root .modal-foot { display: flex; gap: 8px; align-items: center; margin-top: 24px; }
+  #app-root .modal-foot .del { color: var(--warn); border-color: #E6CCC4; }
+  #app-root .modal-foot .spacer { flex: 1; }
+  #app-root hr.sep { border: none; border-top: 1px solid var(--line); margin: 20px 0; }
+
+  #app-root .fbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; padding: 11px 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--sh-sm); }
+  #app-root .fbar select { font: inherit; font-size: 12.5px; padding: 7px 10px; border: 1px solid var(--line2); border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  #app-root .fbar select:focus { outline: 3px solid var(--accent-bg); border-color: var(--accent); }
+  #app-root .chiptoggle { font: inherit; font-size: 12.5px; padding: 7px 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--surface); color: var(--soft); cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+  #app-root .chiptoggle.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-dk); font-weight: 600; }
+  #app-root .chiptoggle.warn.on { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+  #app-root .fbar .fspacer { flex: 1; }
+  #app-root .fbar .fclear { background: none; border: none; color: var(--faint); font: inherit; font-size: 12px; cursor: pointer; padding: 6px; }
+  #app-root .fbar .fclear:hover { color: var(--soft); }
+
+  #app-root .list { background: var(--surface); border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--sh-sm); overflow: hidden; }
+  #app-root .lhead, #app-root .lrow { display: grid; grid-template-columns: 1fr 70px 86px 104px 116px 56px; gap: 12px; align-items: center; padding: 12px 16px; }
+  #app-root .lhead { font-family: ui-monospace, monospace; font-size: 9.5px; letter-spacing: .8px; text-transform: uppercase; color: var(--faint); background: var(--surface2); border-bottom: 1px solid var(--line); }
+  #app-root .lgroup { display: flex; align-items: center; gap: 9px; padding: 12px 16px; cursor: pointer; background: var(--surface2); border-top: 1px solid var(--line); user-select: none; }
+  #app-root .lgroup .bar { width: 8px; height: 8px; border-radius: 3px; }
+  #app-root .lgroup .z { font-size: 12.5px; font-weight: 660; }
+  #app-root .lgroup .ct { margin-left: auto; font-size: 11.5px; color: var(--soft); font-family: ui-monospace, monospace; }
+  #app-root .lgroup .caret { transition: transform .15s; color: var(--faint); font-size: 11px; }
+  #app-root .lgroup.collapsed .caret { transform: rotate(-90deg); }
+  #app-root .lrow { border-top: 1px solid var(--line); cursor: pointer; transition: background .12s; }
+  #app-root .lrow:hover { background: #F6F8F9; }
+  #app-root .lrow.archived { opacity: .58; }
+  #app-root .lname { font-size: 13.5px; font-weight: 560; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.1px; }
+  #app-root .lsub { font-size: 10px; color: var(--faint); margin-top: 2px; display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+  #app-root .lsub .arch { background: #EEF1F3; color: var(--soft); border-radius: 4px; padding: 0 5px; font-weight: 600; }
+  #app-root .ldiv { font-weight: 700; letter-spacing: .3px; }
+  #app-root .lprio { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 560; }
+  #app-root .ldue { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--soft); }
+  #app-root .ldue.over { color: var(--warn); }
+  #app-root .lprogwrap { display: flex; align-items: center; gap: 8px; }
+  #app-root .lprogwrap .t { flex: 1; height: 6px; background: #EDF0F2; border-radius: 4px; overflow: hidden; }
+  #app-root .lprogwrap .f { height: 100%; border-radius: 4px; }
+  #app-root .lprogwrap .pct { font-family: ui-monospace, monospace; font-size: 11px; color: var(--soft); width: 34px; text-align: right; }
+  #app-root .lissue { text-align: center; font-family: ui-monospace, monospace; font-size: 12px; }
+  #app-root .lissue .has { color: var(--warn); font-weight: 700; }
+  #app-root .lissue .none { color: var(--faint); }
+  #app-root .list-empty { padding: 44px; text-align: center; color: var(--faint); font-size: 13px; line-height: 1.7; }
+  @media (max-width: 760px) { #app-root .lhead, #app-root .lrow { grid-template-columns: 1fr 84px 56px; } #app-root .c-div, #app-root .c-due, #app-root .c-prog { display: none; } }
+
+  #app-root ::selection { background: rgba(17,128,106,.16); }
+  #app-root ::-webkit-scrollbar { width: 12px; height: 12px; }
+  #app-root ::-webkit-scrollbar-thumb { background: #CBD2D8; border-radius: 9px; border: 3px solid transparent; background-clip: content-box; }
+  #app-root ::-webkit-scrollbar-thumb:hover { background: #B6BEC6; background-clip: content-box; }
+  #app-root *:focus-visible { outline: 3px solid var(--accent-bg); outline-offset: 1px; }
+  @media (prefers-reduced-motion: reduce) { #app-root * { transition: none !important; } }
+  @media (max-width: 860px) { #app-root .board { grid-template-columns: 1fr 1fr; } #app-root .dash-kpis { grid-template-columns: 1fr 1fr; } #app-root .row2 { grid-template-columns: 1fr; } }
+  @media (max-width: 540px) { #app-root .board { grid-template-columns: 1fr; } #app-root input[type=search]{width:160px;} }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 38 38"><rect width="38" height="38" rx="11" fill="#11806A"/><g fill="none" stroke="#fff" stroke-width="2.4"><rect x="9" y="9" width="20" height="20" rx="3"/></g><circle cx="19" cy="19" r="3.5" fill="#fff"/><g fill="#fff"><rect x="3.6" y="13.4" width="4.8" height="2.2" rx="1.1"/><rect x="3.6" y="22.4" width="4.8" height="2.2" rx="1.1"/><rect x="29.6" y="13.4" width="4.8" height="2.2" rx="1.1"/><rect x="29.6" y="22.4" width="4.8" height="2.2" rx="1.1"/></g></svg>
+      <div>
+        <div class="eyebrow">DMR · Test Engineering</div>
+        <h1>Test Project Tracker</h1>
+        <div class="subtitle">Project data &amp; progress analytics</div>
+      </div>
+    </div>
+    <div class="head-actions">
+      <div class="seg" id="viewSeg"><button data-v="board" class="on">Board</button><button data-v="list">List</button><button data-v="dash">Data</button></div>
+      <input type="search" id="search" placeholder="Search projects, products, equipment, owners…" />
+      <button class="btn" id="exportCsvBtn">Export CSV</button>
+      <button class="btn" id="backupBtn">Backup</button>
+      <button class="btn" id="importBtn">Import</button>
+      <button class="btn btn-primary" id="addBtn">+ New Project</button>
+    </div>
+  </header>
+  <div id="filterBar"></div>
+  <div id="boardView">
+    <div class="stats" id="stats"></div>
+    <div class="board" id="board"></div>
+  </div>
+  <div id="listView" style="display:none"></div>
+  <div id="dash" style="display:none"></div>
+</div>
+<div id="modalMount"></div>
+</div>
+
+<script>
+(function () {
+  var root = document.getElementById('app-root');
+  var STATUSES = [
+    { key: 'planning', label: 'Planning', color: '#899099' },
+    { key: 'develop', label: 'Development', color: '#2E6FB7' },
+    { key: 'validate', label: 'Validation', color: '#6E59C0' },
+    { key: 'done', label: 'Done', color: '#1E9466' }
+  ];
+  var PRIORITIES = [
+    { key: 'high', label: 'High', color: '#BE4528' },
+    { key: 'med', label: 'Medium', color: '#C2851A' },
+    { key: 'low', label: 'Low', color: '#6B7682' }
+  ];
+  var DIVISIONS = [
+    { key: 'PSS', label: 'PSS', color: '#2E6FB7' },
+    { key: 'CSS', label: 'CSS', color: '#6E59C0' },
+    { key: 'ATV', label: 'ATV', color: '#1E9466' },
+    { key: 'GIP', label: 'GIP', color: '#C2851A' }
+  ];
+  var EQUIP_TYPES = [
+    { key: 'handler', label: 'Handler', sub: 'Final Test' },
+    { key: 'prober', label: 'Prober', sub: 'Wafer Sort' }
+  ];
+  var HANDLER_TYPES = ['Pick & Place', 'Turret', 'Gravity', 'Strip / Leadframe', 'Tri-Temp'];
+  var PROBER_TYPES = ['12-inch (300mm)', '8-inch (200mm)', '6-inch (150mm)', 'Tri-Temp'];
+  // Brand -> Models. Editable suggestions; type any custom value freely.
+  var EQUIP_DB = {
+    handler: {
+      'Hontech': ['HT9046', 'HT9046LS', 'HT1028', 'HT1032', 'HT1166', 'HT2028'],
+      'Cohu': ['Eclipse', 'MATRiX', 'Sapphire', 'Diamondx'],
+      'Cohu (Delta)': ['Flex', 'Castle', 'Edge', 'RFS'],
+      'Cohu (Rasco)': ['SO1000', 'SO2000', 'SQ2030'],
+      'Cohu (Ismeca)': ['NY20', 'NY32', 'NX16'],
+      'Advantest': ['HA1200', 'M4841', 'M4872', 'HA7200'],
+      'Multitest': ['MT9510', 'MT9918', 'MT9928', 'InStrip'],
+      'Aetrium': ['5000 Series', '9000 Series'],
+      'TESEC': ['8800', '9300'],
+      'Epson': ['NS7000', 'NS8000'],
+      'Chroma': ['3680', '3690'],
+      'Exatron': ['68X', '78X']
+    },
+    prober: {
+      'TEL (Tokyo Electron)': ['P-8', 'P-12XL', 'Precio', 'Precio nano'],
+      'Accretech (TSK)': ['UF200', 'UF300', 'UF3000', 'UF200ES'],
+      'FormFactor': ['Summit', 'CM300', 'Elite300', 'PA200', 'PAC200'],
+      'SemiProbe': ['PS4L', 'PS8', 'PS12'],
+      'MPI': ['TS2000', 'TS3000', 'TS3500'],
+      'Electroglas': ['EG4090', 'EG4200', 'EG5300'],
+      'MJC': ['BLh-300', 'UH-300']
+    }
+  };
+  // Socket Brand -> Socket Model / pin technology. Editable suggestions; values you type are remembered as suggestions per brand.
+  var SOCKET_DB = {
+    'Cohu': ['ecoAmp', 'Nano', 'Kelvin', 'GMK', 'Compression Mount'],
+    'Yamaichi': ['IC149', 'IC51', 'IC201', 'Kelvin'],
+    'Ironwood': ['GHz', 'SG', 'CBT', 'Kelvin'],
+    'Plastronics': ['H-Pin', 'Lil', 'Kelvin'],
+    'LEENO': ['Pogo', 'Kelvin', 'Coaxial'],
+    'ISC': ['Silicon Rubber', 'Pogo'],
+    'WinWay': ['Spring Probe', 'Coaxial'],
+    'Aries': ['Pogo', 'Ziff'],
+    'Smiths': ['DaVinci', 'Kelvin']
+  };
+  var SUGGEST = {
+    platform: ['Advantest V93000', 'Advantest T2000', 'Teradyne J750', 'Teradyne UltraFLEX', 'Teradyne ETS-800', 'Eagle ETS-364', 'Chroma 3680', 'NI STS'],
+    socketBrand: ['Cohu', 'Yamaichi', 'Ironwood', 'Plastronics', 'LEENO', 'ISC', 'WinWay', 'Aries', 'Smiths'],
+    socketPin: ['Pogo Pin', 'Spring Probe', 'Cantilever', 'Elastomer', 'Stamped', 'Vertical Probe'],
+    temp: ['Room 25C', 'Hot 85C', 'Hot 125C', 'Cold -40C', 'Tri-Temp (-40/25/125C)'],
+    material: ['Sn', 'SnAgCu', 'Au', 'Cu Pad', 'Al Pad', 'NiPdAu', 'Solder Ball'],
+    location: ['In-house', 'OSAT - ASE', 'OSAT - Amkor', 'OSAT - SPIL', 'OSAT - KYEC', 'OSAT - PTI', 'Fab', 'Customer Site']
+  };
+
+  var STORE_KEY = 'dmr_test_tracker_v1', MAX_FILE = 3 * 1024 * 1024;
+  var memFallback = null, memFiles = {}, fileCache = {};
+  function hasStore() { return typeof window !== 'undefined' && window.storage && typeof window.storage.get === 'function'; }
+  // localStorage is used ONLY when the Claude storage layer is absent (i.e. the file is
+  // downloaded / self-hosted). Inside Claude, hasLS() returns false immediately and the
+  // localStorage probe never runs, so the in-app preview is never affected.
+  var _lsChecked = false, _lsOk = false;
+  function hasLS() {
+    if (hasStore()) return false;
+    if (_lsChecked) return _lsOk;
+    _lsChecked = true;
+    try { var k = '__dmr_probe__'; window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); _lsOk = true; } catch (e) { _lsOk = false; }
+    return _lsOk;
+  }
+  async function load() {
+    if (hasStore()) { try { var r = await window.storage.get(STORE_KEY, false); if (r && r.value) return JSON.parse(r.value); } catch (e) {} return { seq: 0, projects: [] }; }
+    if (hasLS()) { try { var v = window.localStorage.getItem(STORE_KEY); if (v) return JSON.parse(v); } catch (e) {} return { seq: 0, projects: [] }; }
+    return memFallback || { seq: 0, projects: [] };
+  }
+  async function save(data) {
+    if (hasStore()) { try { await window.storage.set(STORE_KEY, JSON.stringify(data), false); } catch (e) { alert('Save failed - storage may be full.'); } return; }
+    if (hasLS()) { try { window.localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) { alert('Save failed - browser storage is full. Remove large attachments, or move to the shared cloud backend.'); } return; }
+    memFallback = data;
+  }
+  async function fileSet(key, d) {
+    fileCache[key] = d;
+    if (hasStore()) { try { await window.storage.set(key, d, false); } catch (e) {} return; }
+    if (hasLS()) { try { window.localStorage.setItem(key, d); } catch (e) { alert('Could not save this attachment - browser storage is full. Use "Add Link" for large files instead.'); } return; }
+    memFiles[key] = d;
+  }
+  async function fileGet(key) {
+    if (fileCache[key]) return fileCache[key];
+    if (hasStore()) { try { var r = await window.storage.get(key, false); if (r) { fileCache[key] = r.value; return r.value; } } catch (e) {} return null; }
+    if (hasLS()) { try { var v = window.localStorage.getItem(key); if (v) { fileCache[key] = v; return v; } } catch (e) {} return null; }
+    return memFiles[key] || null;
+  }
+  async function fileDel(key) {
+    delete fileCache[key];
+    if (hasStore()) { try { await window.storage.delete(key, false); } catch (e) {} return; }
+    if (hasLS()) { try { window.localStorage.removeItem(key); } catch (e) {} return; }
+    delete memFiles[key];
+  }
+
+  // Migrate legacy data: issues -> lowlights, handlerModel -> equipModel, add new fields
+  function migrate(d) {
+    (d.projects || []).forEach(function (p) {
+      if (p.flags === undefined) {
+        p.flags = [];
+        if (p.issues && p.issues.length) { p.issues.forEach(function (is) { p.flags.push({ id: is.id || uid(), kind: 'low', title: is.title || '', detail: is.desc || '', status: is.status || 'open', created: is.created || '', resolution: is.resolution || '', resolved: is.resolved || '' }); }); }
+      }
+      if (p.equipModel === undefined) p.equipModel = p.handlerModel || '';
+      if (p.equipBrand === undefined) p.equipBrand = '';
+      if (p.equipSubtype === undefined) p.equipSubtype = '';
+      if (p.location === undefined) p.location = '';
+      if (p.socketModel === undefined) p.socketModel = '';
+    });
+    return d;
+  }
+
+  var DATA = { seq: 0, projects: [] }, view = 'board';
+  var FILTER = { q: '', status: 'all', priority: 'all', division: 'all', attention: false, archived: false };
+  var SORT = 'priority', collapsed = {};
+
+  function divInfo(k) { return DIVISIONS.filter(function (d) { return d.key === k; })[0]; }
+  function equipLabel(k) { var e = EQUIP_TYPES.filter(function (x) { return x.key === k; })[0]; return e ? e.label : ''; }
+  function modelLabel(p) { return [p.equipBrand, p.equipModel].filter(Boolean).join(' '); }
+  function socketModelOpts(brand) {
+    var base = (SOCKET_DB[brand] || []).slice();
+    DATA.projects.forEach(function (p) { if ((p.socketBrand || '') === brand && p.socketModel && base.indexOf(p.socketModel) < 0) base.push(p.socketModel); });
+    return base;
+  }
+  function isOver(p) { var d = p.targetDate; return d && p.status !== 'done' && d < todayStr(); }
+  function openLows(p) { return (p.flags || []).filter(function (f) { return f.kind === 'low' && f.status === 'open'; }).length; }
+  function highCount(p) { return (p.flags || []).filter(function (f) { return f.kind === 'high'; }).length; }
+  function needsAttention(p) { return openLows(p) > 0 || isOver(p); }
+
+  function searchBlob(p) {
+    return [p.name, p.productName, p.productLine, p.basicType, p.division, p.location, p.pjm, p.dmrPE, p.dmrTE, p.processOwner,
+      p.equipType, p.equipSubtype, p.equipBrand, p.equipModel, p.testerPlatform, p.socketBrand, p.socketModel, p.socketPinType, p.padLeadMaterial]
+      .join(' ').toLowerCase();
+  }
+  function visibleProjects() {
+    var q = (FILTER.q || '').toLowerCase();
+    return DATA.projects.filter(function (p) {
+      if (!FILTER.archived && p.archived) return false;
+      if (FILTER.status !== 'all' && p.status !== FILTER.status) return false;
+      if (FILTER.priority !== 'all' && p.priority !== FILTER.priority) return false;
+      if (FILTER.division !== 'all' && (p.division || '') !== FILTER.division) return false;
+      if (FILTER.attention && !needsAttention(p)) return false;
+      if (q && searchBlob(p).indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  function sortProjects(arr) {
+    var a = arr.slice();
+    if (SORT === 'priority') { var ord = { high: 0, med: 1, low: 2 }; a.sort(function (x, y) { return (ord[x.priority] || 1) - (ord[y.priority] || 1); }); }
+    else if (SORT === 'due') { a.sort(function (x, y) { var dx = x.targetDate || '9999', dy = y.targetDate || '9999'; return dx < dy ? -1 : dx > dy ? 1 : 0; }); }
+    else if (SORT === 'name') { a.sort(function (x, y) { return (x.name || '').localeCompare(y.name || ''); }); }
+    return a;
+  }
+  function filterActive() { return FILTER.status !== 'all' || FILTER.priority !== 'all' || FILTER.division !== 'all' || FILTER.attention || FILTER.archived || FILTER.q; }
+  function esc(s) { return (s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function findPrio(k) { return PRIORITIES.filter(function (p) { return p.key === k; })[0] || PRIORITIES[2]; }
+  function findStat(k) { return STATUSES.filter(function (s) { return s.key === k; })[0] || STATUSES[0]; }
+  function code(n) { return 'TP-' + String(n).padStart(3, '0'); }
+  function todayStr() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function fmtSize(b) { return b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : (b / 1048576).toFixed(1) + ' MB'; }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function taskStat(p) { var t = p.tasks || []; return { done: t.filter(function (x) { return x.done; }).length, tot: t.length }; }
+  function progressPct(p) { var ts = taskStat(p); return ts.tot ? Math.round(ts.done / ts.tot * 100) : (p.status === 'done' ? 100 : 0); }
+
+  function render() { renderFilters(); renderStats(); renderBoard(); renderList(); renderDash(); showView(); }
+  function showView() {
+    root.querySelector('#boardView').style.display = view === 'board' ? '' : 'none';
+    root.querySelector('#listView').style.display = view === 'list' ? '' : 'none';
+    root.querySelector('#dash').style.display = view === 'dash' ? '' : 'none';
+    root.querySelector('#filterBar').style.display = view === 'dash' ? 'none' : '';
+    var ss = document.getElementById('flt_sort'); if (ss) ss.style.display = view === 'list' ? '' : 'none';
+    Array.prototype.forEach.call(root.querySelectorAll('#viewSeg button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === view); });
+  }
+  function switchView(v) { view = v; showView(); }
+
+  function renderStats() {
+    var el = root.querySelector('#stats');
+    var active = DATA.projects.filter(function (p) { return !p.archived; });
+    var html = '<div class="stat"><b>' + active.length + '</b><span class="lbl">Total</span></div>';
+    STATUSES.forEach(function (s) { var c = active.filter(function (p) { return p.status === s.key; }).length; html += '<div class="stat"><span class="dot" style="background:' + s.color + '"></span><b>' + c + '</b><span class="lbl">' + s.label + '</span></div>'; });
+    var ol = active.reduce(function (a, p) { return a + openLows(p); }, 0);
+    html += '<div class="stat"><span class="dot" style="background:var(--warn)"></span><b>' + ol + '</b><span class="lbl">Open Lowlights</span></div>';
+    el.innerHTML = html;
+  }
+
+  function renderFilters() {
+    var bar = root.querySelector('#filterBar');
+    var statusOpts = '<option value="all"' + (FILTER.status === 'all' ? ' selected' : '') + '>Status · All</option>' + STATUSES.map(function (s) { return '<option value="' + s.key + '"' + (FILTER.status === s.key ? ' selected' : '') + '>' + s.label + '</option>'; }).join('');
+    var prioOpts = '<option value="all"' + (FILTER.priority === 'all' ? ' selected' : '') + '>Priority · All</option>' + PRIORITIES.map(function (p) { return '<option value="' + p.key + '"' + (FILTER.priority === p.key ? ' selected' : '') + '>' + p.label + '</option>'; }).join('');
+    var divOpts = '<option value="all"' + (FILTER.division === 'all' ? ' selected' : '') + '>Division · All</option>' + DIVISIONS.map(function (d) { return '<option value="' + d.key + '"' + (FILTER.division === d.key ? ' selected' : '') + '>' + d.label + '</option>'; }).join('');
+    var sortOpts = [['priority', 'Priority'], ['due', 'Target Day'], ['name', 'Name']].map(function (o) { return '<option value="' + o[0] + '"' + (SORT === o[0] ? ' selected' : '') + '>Sort: ' + o[1] + '</option>'; }).join('');
+    bar.innerHTML = '<select id="flt_status">' + statusOpts + '</select>'
+      + '<select id="flt_prio">' + prioOpts + '</select>'
+      + '<select id="flt_div">' + divOpts + '</select>'
+      + '<button class="chiptoggle warn' + (FILTER.attention ? ' on' : '') + '" id="flt_attn">Needs Attention</button>'
+      + '<button class="chiptoggle' + (FILTER.archived ? ' on' : '') + '" id="flt_arch">Show Archived</button>'
+      + '<span class="fspacer"></span>'
+      + '<select id="flt_sort" style="display:' + (view === 'list' ? '' : 'none') + '">' + sortOpts + '</select>'
+      + (filterActive() ? '<button class="fclear" id="flt_clear">Reset</button>' : '');
+    document.getElementById('flt_status').addEventListener('change', function (e) { FILTER.status = e.target.value; render(); });
+    document.getElementById('flt_prio').addEventListener('change', function (e) { FILTER.priority = e.target.value; render(); });
+    document.getElementById('flt_div').addEventListener('change', function (e) { FILTER.division = e.target.value; render(); });
+    document.getElementById('flt_attn').addEventListener('click', function () { FILTER.attention = !FILTER.attention; render(); });
+    document.getElementById('flt_arch').addEventListener('click', function () { FILTER.archived = !FILTER.archived; render(); });
+    document.getElementById('flt_sort').addEventListener('change', function (e) { SORT = e.target.value; renderList(); });
+    var clr = document.getElementById('flt_clear'); if (clr) clr.addEventListener('click', function () { FILTER = { q: '', status: 'all', priority: 'all', division: 'all', attention: false, archived: false }; var s = document.getElementById('search'); if (s) s.value = ''; render(); });
+  }
+
+  function renderList() {
+    var el = root.querySelector('#listView');
+    var base = visibleProjects();
+    if (!base.length) { el.innerHTML = '<div class="list"><div class="list-empty">' + (filterActive() ? 'No projects match the filters.' : 'No projects yet.') + '</div></div>'; return; }
+    var head = '<div class="lhead"><span class="c-name">Project</span><span class="c-div">Div</span><span class="c-prio">Priority</span><span class="c-due">Target</span><span class="c-prog">Progress</span><span class="c-issue">Low</span></div>';
+    var groups = '';
+    STATUSES.forEach(function (s) {
+      var items = sortProjects(base.filter(function (p) { return p.status === s.key; }));
+      if (!items.length) return;
+      var isCol = !!collapsed[s.key];
+      groups += '<div class="lgroup' + (isCol ? ' collapsed' : '') + '" data-g="' + s.key + '"><span class="bar" style="background:' + s.color + '"></span><span class="z">' + s.label + '</span><span class="ct">' + items.length + '</span><span class="caret">&#9660;</span></div>';
+      if (isCol) return;
+      items.forEach(function (p) {
+        var prio = findPrio(p.priority), pct = progressPct(p);
+        var over = isOver(p), ol = openLows(p), di = divInfo(p.division);
+        var sub = [p.productName, modelLabel(p) || p.testerPlatform].filter(Boolean).join(' · ');
+        groups += '<div class="lrow' + (p.archived ? ' archived' : '') + '" data-id="' + p.id + '">'
+          + '<div class="c-name"><div class="lname">' + esc(p.name || '(untitled)') + '</div><div class="lsub"><span class="mono">' + code(p.num) + '</span>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + (p.archived ? '<span class="arch">Archived</span>' : '') + '</div></div>'
+          + '<div class="c-div">' + (di ? '<span class="ldiv" style="color:' + di.color + '">' + di.label + '</span>' : '<span style="color:var(--faint)">&mdash;</span>') + '</div>'
+          + '<div class="c-prio"><span class="lprio" style="color:' + prio.color + '"><span class="dot" style="background:' + prio.color + '"></span>' + prio.label + '</span></div>'
+          + '<div class="c-due"><span class="ldue' + (over ? ' over' : '') + '">' + (p.targetDate ? esc(p.targetDate) : '&mdash;') + '</span></div>'
+          + '<div class="c-prog"><div class="lprogwrap"><div class="t"><div class="f" style="width:' + pct + '%;background:' + (p.status === 'done' ? 'var(--green)' : 'var(--accent)') + '"></div></div><span class="pct">' + (taskStat(p).tot || p.status === 'done' ? pct + '%' : '&mdash;') + '</span></div></div>'
+          + '<div class="c-issue lissue">' + (ol ? '<span class="has">' + ol + '</span>' : '<span class="none">&mdash;</span>') + '</div>'
+          + '</div>';
+      });
+    });
+    el.innerHTML = '<div class="list">' + head + groups + '</div>';
+    Array.prototype.forEach.call(el.querySelectorAll('.lgroup'), function (g) { g.addEventListener('click', function () { var k = g.getAttribute('data-g'); collapsed[k] = !collapsed[k]; renderList(); }); });
+    Array.prototype.forEach.call(el.querySelectorAll('.lrow'), function (r) { r.addEventListener('click', function () { openEditor(r.getAttribute('data-id')); }); });
+  }
+
+  function renderBoard() {
+    var board = root.querySelector('#board'); board.innerHTML = '';
+    var base = visibleProjects();
+    STATUSES.forEach(function (s) {
+      var col = document.createElement('div'); col.className = 'col';
+      var items = base.filter(function (p) { return p.status === s.key; });
+      var head = '<div class="col-head"><span class="bar" style="background:' + s.color + '"></span><span class="z">' + s.label + '</span><span class="ct">' + items.length + '</span></div>';
+      var body = '';
+      if (!items.length) body = '<div class="empty">' + (filterActive() ? 'No matches' : (s.key === 'planning' ? 'Drop new projects here' : 'Empty')) + '</div>';
+      else items.forEach(function (p) {
+        var prio = findPrio(p.priority), ts = taskStat(p), pct = progressPct(p);
+        var over = isOver(p), di = divInfo(p.division);
+        var ol = openLows(p), hc = highCount(p), na = (p.attachments || []).length, tags = '';
+        if (p.archived) tags += '<span class="chip">Archived</span>';
+        if (ol) tags += '<span class="chip low">' + ol + ' Lowlight' + (ol > 1 ? 's' : '') + '</span>';
+        if (hc) tags += '<span class="chip high">' + hc + ' Highlight' + (hc > 1 ? 's' : '') + '</span>';
+        if (na) tags += '<span class="chip">' + na + ' File' + (na > 1 ? 's' : '') + '</span>';
+        var subline = [p.productName, modelLabel(p), p.testerPlatform].filter(Boolean).join(' · ');
+        body += '<div class="card" data-id="' + p.id + '" style="--pc:' + prio.color + '">'
+          + '<div class="crow"><span class="code mono">' + code(p.num) + '</span>' + (di ? '<span class="chip divbadge" style="background:' + di.color + '1A;color:' + di.color + ';margin-left:auto">' + di.label + '</span>' : '') + '</div>'
+          + '<div class="nm">' + esc(p.name || '(untitled)') + '</div>'
+          + (subline ? '<div class="psubname">' + esc(subline) + '</div>' : '')
+          + '<div class="meta"><span class="prio" style="color:' + prio.color + '"><span class="dot" style="background:' + prio.color + '"></span>' + prio.label + '</span>'
+          + (p.targetDate ? '<span class="date' + (over ? ' over' : '') + '">' + esc(p.targetDate) + '</span>' : '')
+          + (p.location ? '<span class="chip">' + esc(p.location) + '</span>' : '') + '</div>'
+          + (tags ? '<div class="tags">' + tags + '</div>' : '')
+          + (ts.tot ? '<div class="prog"><i style="width:' + pct + '%"></i></div><div class="prog-lbl">' + ts.done + ' / ' + ts.tot + ' checklist</div>' : '') + '</div>';
+      });
+      col.innerHTML = head + body; board.appendChild(col);
+    });
+    Array.prototype.forEach.call(board.querySelectorAll('.card'), function (c) { c.addEventListener('click', function () { openEditor(c.getAttribute('data-id')); }); });
+  }
+
+  function donut(segs, centerTop, centerBot) {
+    var size = 150, sw = 19, r = (size - sw) / 2, cx = size / 2, cy = size / 2, circ = 2 * Math.PI * r;
+    var total = segs.reduce(function (a, s) { return a + s.value; }, 0), off = 0, c = '';
+    if (total === 0) c = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#EDF0F2" stroke-width="' + sw + '"/>';
+    else segs.forEach(function (s) { if (s.value <= 0) return; var len = s.value / total * circ; c += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + s.color + '" stroke-width="' + sw + '" stroke-dasharray="' + len + ' ' + (circ - len) + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')"/>'; off += len; });
+    var ct = '<text x="' + cx + '" y="' + (cy - 1) + '" text-anchor="middle" font-size="25" font-weight="700" fill="var(--ink)" font-family="ui-monospace,monospace">' + centerTop + '</text><text x="' + cx + '" y="' + (cy + 16) + '" text-anchor="middle" font-size="9" fill="var(--faint)" letter-spacing="1" style="text-transform:uppercase">' + centerBot + '</text>';
+    return '<svg viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '" style="flex-shrink:0">' + c + ct + '</svg>';
+  }
+  function legend(segs) { return '<div class="legend">' + segs.map(function (s) { return '<div class="lg"><span class="dot" style="background:' + s.color + '"></span>' + esc(s.label) + '<b>' + s.value + '</b></div>'; }).join('') + '</div>'; }
+  function hbars(rows, max) {
+    if (!rows.length) return '<div class="mini-empty">No data yet</div>';
+    var mx = max || Math.max.apply(null, rows.map(function (r) { return r.value; }).concat([1]));
+    return '<div class="hbars">' + rows.map(function (r) {
+      var w = mx ? Math.round(r.value / mx * 100) : 0;
+      return '<div class="hbar"><div class="top"><span class="nm">' + esc(r.label) + '</span><b>' + r.value + '</b></div><div class="track"><div class="fill" style="width:' + w + '%;background:' + (r.color || 'var(--accent)') + '"></div></div></div>';
+    }).join('') + '</div>';
+  }
+  function columns(data, sa, sb) {
+    var W = 320, H = 156, padB = 26, padT = 14, padX = 8;
+    var max = 1; data.forEach(function (d) { max = Math.max(max, d.a, d.b); });
+    var innerH = H - padB - padT, gw = (W - padX * 2) / data.length, bw = Math.min(13, gw / 3.4);
+    var bars = '', labels = '', grid = '';
+    [0, 0.5, 1].forEach(function (f) { var y = padT + innerH * (1 - f); grid += '<line x1="' + padX + '" y1="' + y + '" x2="' + (W - padX) + '" y2="' + y + '" stroke="#EDF0F2"/>'; });
+    grid += '<text x="' + padX + '" y="' + (padT - 4) + '" font-size="9" fill="var(--faint)" font-family="ui-monospace,monospace">' + max + '</text>';
+    data.forEach(function (d, i) {
+      var gx = padX + gw * i + gw / 2, ha = innerH * d.a / max, hb = innerH * d.b / max;
+      bars += '<rect x="' + (gx - bw - 1.5) + '" y="' + (padT + innerH - ha) + '" width="' + bw + '" height="' + ha + '" rx="2.5" fill="' + sa.color + '"/>';
+      bars += '<rect x="' + (gx + 1.5) + '" y="' + (padT + innerH - hb) + '" width="' + bw + '" height="' + hb + '" rx="2.5" fill="' + sb.color + '"/>';
+      labels += '<text x="' + gx + '" y="' + (H - 9) + '" text-anchor="middle" font-size="9.5" fill="var(--faint)" font-family="ui-monospace,monospace">' + d.label + '</text>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '">' + grid + bars + labels + '</svg>'
+      + '<div class="vlegend"><span><span class="dot" style="background:' + sa.color + '"></span>' + sa.label + '</span><span><span class="dot" style="background:' + sb.color + '"></span>' + sb.label + '</span></div>';
+  }
+  function groupBy(ps, getter, topN) {
+    var map = {};
+    ps.forEach(function (p) { var v = (getter(p) || '').trim(); if (!v) return; map[v] = (map[v] || 0) + 1; });
+    var out = Object.keys(map).map(function (k) { return { label: k, value: map[k], color: 'var(--accent)' }; }).sort(function (a, b) { return b.value - a.value; });
+    return topN ? out.slice(0, topN) : out;
+  }
+  function panel(title, sub, n, inner) { return '<div class="panel"><h3><span class="bi"><span class="z">' + title + '</span>' + (sub ? '<span class="e">' + sub + '</span>' : '') + '</span>' + (n != null ? '<span class="n">' + n + '</span>' : '') + '</h3>' + inner + '</div>'; }
+  function stackedBar(rows) {
+    var tot = rows.reduce(function (a, r) { return a + r.value; }, 0);
+    if (!tot) return '<div class="mini-empty">No data yet</div>';
+    var seg = '<div class="sbar">' + rows.map(function (r) { return r.value ? '<div class="sseg" style="width:' + (r.value / tot * 100) + '%;background:' + r.color + '"></div>' : ''; }).join('') + '</div>';
+    var leg = '<div class="slegend">' + rows.map(function (r) { return '<span class="sl"><span class="dot" style="background:' + r.color + '"></span>' + esc(r.label) + ' <b>' + r.value + '</b><span class="slp">' + Math.round(r.value / tot * 100) + '%</span></span>'; }).join('') + '</div>';
+    return seg + leg;
+  }
+  function hbarsShare(rows, total) {
+    if (!rows.length) return '<div class="mini-empty">No data yet</div>';
+    var tot = total || rows.reduce(function (a, r) { return a + r.value; }, 0) || 1;
+    return '<div class="hbars">' + rows.map(function (r) {
+      var pct = Math.round(r.value / tot * 100);
+      return '<div class="hbar"><div class="top"><span class="nm">' + esc(r.label) + '</span><span class="amt"><b>' + r.value + '</b><span class="sharepct">' + pct + '%</span></span></div><div class="track"><div class="fill" style="width:' + Math.max(pct, 2) + '%;background:' + (r.color || 'var(--accent)') + '"></div></div></div>';
+    }).join('') + '</div>';
+  }
+  function heatmap(rowDefs, colDefs, cellFn) {
+    var max = 1, data = [];
+    rowDefs.forEach(function (r) { var row = colDefs.map(function (c) { var n = cellFn(r, c); if (n > max) max = n; return n; }); data.push(row); });
+    var h = '<div class="hmap" style="grid-template-columns:auto repeat(' + colDefs.length + ',minmax(34px,1fr))"><div class="hm-corner"></div>';
+    colDefs.forEach(function (c) { h += '<div class="hm-ch">' + esc(c.label) + '</div>'; });
+    rowDefs.forEach(function (r, ri) {
+      h += '<div class="hm-rh">' + (r.color ? '<span class="dot" style="background:' + r.color + '"></span>' : '') + esc(r.label) + '</div>';
+      colDefs.forEach(function (c, ci) { var n = data[ri][ci], a = n ? (0.14 + 0.86 * n / max) : 0; h += '<div class="hm-cell"' + (n ? ' style="background:rgba(17,128,106,' + a.toFixed(3) + ');color:' + (a > 0.58 ? '#fff' : 'var(--ink)') + '"' : '') + '>' + (n || '') + '</div>'; });
+    });
+    return h + '</div>';
+  }
+
+  function renderDash() {
+    var el = root.querySelector('#dash'), ps = DATA.projects.filter(function (p) { return !p.archived; });
+    if (!ps.length) { el.innerHTML = '<div class="empty-dash">No data yet.<br><span class="mono" style="font-size:11px">Add a few projects in Board view to see analytics.</span></div>'; return; }
+    var total = ps.length;
+    var byStatus = STATUSES.map(function (s) { return { label: s.label, color: s.color, value: ps.filter(function (p) { return p.status === s.key; }).length }; });
+    var doneCount = byStatus[3].value, doneRate = Math.round(doneCount / total * 100);
+    var allTasks = ps.reduce(function (a, p) { return a + (p.tasks || []).length; }, 0);
+    var doneTasks = ps.reduce(function (a, p) { return a + (p.tasks || []).filter(function (t) { return t.done; }).length; }, 0);
+    var taskRate = allTasks ? Math.round(doneTasks / allTasks * 100) : 0;
+    var openLowTotal = ps.reduce(function (a, p) { return a + openLows(p); }, 0);
+    var resolvedLowTotal = ps.reduce(function (a, p) { return a + (p.flags || []).filter(function (f) { return f.kind === 'low' && f.status === 'resolved'; }).length; }, 0);
+    var highTotal = ps.reduce(function (a, p) { return a + highCount(p); }, 0);
+    var overdue = ps.filter(function (p) { return isOver(p); }).length;
+    var byPrio = PRIORITIES.map(function (p) { return { label: p.label, color: p.color, value: ps.filter(function (x) { return x.priority === p.key; }).length }; });
+    var byDiv = DIVISIONS.map(function (d) { return { label: d.label, color: d.color, value: ps.filter(function (p) { return p.division === d.key; }).length }; });
+    var divTotal = byDiv.reduce(function (a, s) { return a + s.value; }, 0);
+    var byEquip = EQUIP_TYPES.map(function (e) { return { label: e.label, color: e.key === 'handler' ? 'var(--blue)' : 'var(--indigo)', value: ps.filter(function (p) { return p.equipType === e.key; }).length }; });
+    var equipTotal = byEquip.reduce(function (a, s) { return a + s.value; }, 0);
+    var byPlatform = groupBy(ps, function (p) { return p.testerPlatform; }, 8);
+    var byModel = groupBy(ps, function (p) { return modelLabel(p); }, 8);
+    var byBrand = groupBy(ps, function (p) { return p.equipBrand; }, 8);
+    var bySubtype = groupBy(ps, function (p) { return p.equipSubtype; }, 8);
+    var byPin = groupBy(ps, function (p) { return p.socketPinType; }, 8);
+    var bySocket = groupBy(ps, function (p) { return p.socketBrand; }, 8);
+    var bySocketModel = groupBy(ps, function (p) { return p.socketModel; }, 8);
+    var byLoc = groupBy(ps, function (p) { return p.location; }, 8);
+    var lowSeg = [{ label: 'Open', color: 'var(--warn)', value: openLowTotal }, { label: 'Resolved', color: 'var(--green)', value: resolvedLowTotal }];
+
+    var months = []; var d = new Date();
+    for (var i = 5; i >= 0; i--) { var dd = new Date(d.getFullYear(), d.getMonth() - i, 1); months.push({ key: dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0'), label: (dd.getMonth() + 1) + '' }); }
+    var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var trend = months.map(function (m) { var mi = parseInt(m.key.slice(5), 10) - 1; var a = ps.filter(function (p) { return (p.completedDate || '').slice(0, 7) === m.key; }).length; var b = 0; ps.forEach(function (p) { (p.flags || []).forEach(function (f) { if (f.kind === 'low' && f.status === 'resolved' && (f.resolved || '').slice(0, 7) === m.key) b++; }); }); return { label: monthNames[mi], a: a, b: b }; });
+
+    var projRows = ps.slice().sort(function (a, b) { return STATUSES.findIndex(function (s) { return s.key === a.status; }) - STATUSES.findIndex(function (s) { return s.key === b.status; }); }).map(function (p) {
+      var pct = progressPct(p), st = findStat(p.status), ol = openLows(p), di = divInfo(p.division);
+      return '<div class="proj-row"><div class="pi"><div class="pn">' + esc(p.name || '(untitled)') + '</div><div class="psub"><span class="mono">' + code(p.num) + '</span>' + (di ? '<span style="color:' + di.color + ';font-weight:700">' + di.label + '</span>' : '') + '<span class="dot" style="background:' + st.color + '"></span>' + st.label + (ol ? ' · <span style="color:var(--warn)">' + ol + ' open</span>' : '') + '</div></div><div class="ptrack"><div class="pfill" style="width:' + pct + '%;background:' + (p.status === 'done' ? 'var(--green)' : 'var(--accent)') + '"></div></div><div class="ppct">' + (taskStat(p).tot || p.status === 'done' ? pct + '%' : '&mdash;') + '</div></div>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="dash-kpis">'
+      + '<div class="kpi"><div class="v">' + doneCount + '<small> / ' + total + '</small></div><div class="l"><span class="z">Completed Projects</span><span class="e">Completion Rate ' + doneRate + '%</span></div></div>'
+      + '<div class="kpi"><div class="v">' + taskRate + '<small>%</small></div><div class="l"><span class="z">Overall Checklist Progress</span><span class="e">By task completion</span></div></div>'
+      + '<div class="kpi' + (openLowTotal ? ' alert' : '') + '"><div class="v">' + openLowTotal + '</div><div class="l"><span class="z">Open Lowlights</span><span class="e">Resolved ' + resolvedLowTotal + ' · Highlights ' + highTotal + '</span></div></div>'
+      + '<div class="kpi' + (overdue ? ' alert' : '') + '"><div class="v">' + overdue + '</div><div class="l"><span class="z">Overdue Projects</span><span class="e">Past target day</span></div></div>'
+      + '</div>'
+      + '<div class="panels">'
+      + panel('Status Distribution', 'By current state', total, '<div class="donut-wrap">' + donut(byStatus, total, 'Projects') + legend(byStatus) + '</div>')
+      + panel('Division', 'PSS / CSS / ATV / GIP', divTotal, '<div class="donut-wrap">' + donut(byDiv, divTotal, 'Division') + legend(byDiv) + '</div>')
+      + panel('Priority Breakdown', 'Share of all projects', null, stackedBar(byPrio))
+      + panel('Highlights &amp; Lowlights', 'Lowlight status', openLowTotal + resolvedLowTotal, '<div class="donut-wrap">' + donut(lowSeg, openLowTotal, 'Open') + legend(lowSeg) + '</div><div style="margin-top:13px;border-top:1px solid var(--line);padding-top:11px;font-size:12px;color:var(--soft)">Highlights logged: <b style="color:#1A8159;font-family:ui-monospace,monospace">' + highTotal + '</b></div>')
+      + '<div class="panel full"><h3><span class="bi"><span class="z">Division &times; Status</span><span class="e">Cross-tab · where each division sits</span></span></h3>' + heatmap(DIVISIONS, STATUSES, function (r, c) { return ps.filter(function (p) { return p.division === r.key && p.status === c.key; }).length; }) + '</div>'
+      + '<div class="panel full"><h3><span class="bi"><span class="z">Equipment Type &times; Division</span><span class="e">Cross-tab · Handler / Prober by division</span></span></h3>' + heatmap(EQUIP_TYPES.map(function (e) { return { key: e.key, label: e.label, color: e.key === 'handler' ? 'var(--blue)' : 'var(--indigo)' }; }), DIVISIONS, function (r, c) { return ps.filter(function (p) { return p.equipType === r.key && p.division === c.key; }).length; }) + '</div>'
+      + panel('Tester Platform', '% of all projects', null, hbarsShare(byPlatform, total))
+      + panel('Handler / Prober Model', '% of all projects', null, hbarsShare(byModel, total))
+      + panel('Equipment Brand', '% of all projects', null, hbarsShare(byBrand, total))
+      + panel('Handler / Prober Type', '% of all projects', null, hbarsShare(bySubtype, total))
+      + panel('Equipment Type', 'Handler vs Prober · FT/CP', equipTotal, '<div class="donut-wrap">' + donut(byEquip, equipTotal, 'Equip') + legend(byEquip) + '</div>')
+      + panel('Socket Pin Type', '% of all projects', null, hbarsShare(byPin, total))
+      + panel('Socket Brand', '% of all projects', null, hbarsShare(bySocket, total))
+      + panel('Socket Model', 'Series / technology', null, hbarsShare(bySocketModel, total))
+      + panel('Test Location', '% of all projects', null, hbarsShare(byLoc, total))
+      + '<div class="panel full"><h3><span class="bi"><span class="z">Results &middot; Last 6 Months</span><span class="e">Completed projects &amp; resolved lowlights</span></span></h3>' + columns(trend, { label: 'Completed', color: 'var(--accent)' }, { label: 'Resolved', color: 'var(--blue)' }) + '</div>'
+      + '<div class="panel full"><h3><span class="bi"><span class="z">Project Progress</span><span class="e">By checklist completion</span></span><span class="n">' + total + ' projects</span></h3><div class="proj-list">' + projRows + '</div></div>'
+      + '</div>';
+  }
+
+  var editing = null;
+  function openEditor(id) {
+    if (id) { var f = DATA.projects.filter(function (p) { return p.id === id; })[0]; editing = JSON.parse(JSON.stringify(f)); }
+    else {
+      DATA.seq += 1;
+      editing = {
+        id: 'p' + uid(), num: DATA.seq,
+        name: '', productName: '', productLine: '', basicType: '', division: '', location: '',
+        pjm: '', dmrPE: '', dmrTE: '', processOwner: '',
+        equipType: 'handler', equipSubtype: '', equipBrand: '', equipModel: '',
+        testerPlatform: '', parallelism: '', sitePitch: '', socketBrand: '', socketModel: '', socketPinType: '', padLeadMaterial: '', temperature: '',
+        requestDate: '', targetDate: '', status: 'planning', priority: 'med',
+        notes: '', tasks: [], log: [], flags: [], attachments: [], completedDate: '', _isNew: true, _flagKind: 'low'
+      };
+    }
+    editing.tasks = editing.tasks || []; editing.log = editing.log || []; editing.flags = editing.flags || []; editing.attachments = editing.attachments || [];
+    if (!editing._flagKind) editing._flagKind = 'low';
+    renderModal();
+  }
+  function closeEditor() { editing = null; root.querySelector('#modalMount').innerHTML = ''; }
+
+  function dlist(id, arr) { return '<datalist id="' + id + '">' + arr.map(function (v) { return '<option value="' + esc(v) + '">'; }).join('') + '</datalist>'; }
+  function optsHtml(opts, val) {
+    val = val || '';
+    var known = opts.indexOf(val) >= 0, isCustom = val && !known;
+    var h = '<option value=""' + (val ? '' : ' selected') + '>— Select…</option>';
+    opts.forEach(function (o) { h += '<option value="' + esc(o) + '"' + (val === o ? ' selected' : '') + '>' + esc(o) + '</option>'; });
+    h += '<option value="__other__"' + (isCustom ? ' selected' : '') + '>Other…</option>';
+    return h;
+  }
+  function selField(label, sub, id, val, opts) {
+    val = val || '';
+    var known = opts.indexOf(val) >= 0, isCustom = val && !known;
+    return '<div class="field"><label>' + label + (sub ? '<span class="e">' + sub + '</span>' : '') + '</label>'
+      + '<select id="' + id + '">' + optsHtml(opts, val) + '</select>'
+      + '<input id="' + id + '_other" placeholder="Custom value…" value="' + esc(isCustom ? val : '') + '" style="margin-top:7px;display:' + (isCustom ? 'block' : 'none') + ';width:100%;font:inherit;font-size:13.5px;padding:9px 11px;border:1px solid var(--line2);border-radius:9px">'
+      + '</div>';
+  }
+  function vsel(id) { var s = document.getElementById(id); if (!s) return ''; if (s.value === '__other__') { var o = document.getElementById(id + '_other'); return o ? o.value.trim() : ''; } return s.value; }
+  function toggleOther(id) { var s = document.getElementById(id), o = document.getElementById(id + '_other'); if (!s || !o) return; if (s.value === '__other__') { o.style.display = 'block'; o.focus(); } else { o.style.display = 'none'; } }
+
+  function renderModal() {
+    if (!editing) return;
+    var m = root.querySelector('#modalMount');
+    var statusOpts = STATUSES.map(function (s) { return '<option value="' + s.key + '"' + (editing.status === s.key ? ' selected' : '') + '>' + s.label + '</option>'; }).join('');
+    var prioOpts = PRIORITIES.map(function (p) { return '<option value="' + p.key + '"' + (editing.priority === p.key ? ' selected' : '') + '>' + p.label + '</option>'; }).join('');
+    var divOpts = '<option value=""' + (editing.division ? '' : ' selected') + '>— None</option>' + DIVISIONS.map(function (d) { return '<option value="' + d.key + '"' + (editing.division === d.key ? ' selected' : '') + '>' + d.label + '</option>'; }).join('');
+    var equipOpts = EQUIP_TYPES.map(function (e) { return '<option value="' + e.key + '"' + (editing.equipType === e.key ? ' selected' : '') + '>' + e.label + ' · ' + e.sub + '</option>'; }).join('');
+
+    var subtypeArr = editing.equipType === 'prober' ? PROBER_TYPES : HANDLER_TYPES;
+    var brandArr = Object.keys(EQUIP_DB[editing.equipType] || {});
+    var modelArr = (EQUIP_DB[editing.equipType] && EQUIP_DB[editing.equipType][editing.equipBrand]) ? EQUIP_DB[editing.equipType][editing.equipBrand] : [];
+    var socketModelArr = socketModelOpts(editing.socketBrand);
+
+    var tasksHtml = editing.tasks.map(function (t, i) { return '<div class="task"><input type="checkbox" data-i="' + i + '"' + (t.done ? ' checked' : '') + '><span class="' + (t.done ? 'done' : '') + '">' + esc(t.text) + '</span><span class="x" data-del="' + i + '">&times;</span></div>'; }).join('') || '<div class="empty" style="padding:8px">No checklist items yet.</div>';
+    var attHtml = editing.attachments.map(function (a, i) {
+      var thumb = (a.kind === 'file' && a.mime && a.mime.indexOf('image/') === 0) ? '<img class="att-thumb" data-key="' + a.key + '" alt="">' : '<div class="att-ic">' + (a.kind === 'link' ? 'LINK' : (a.name.split('.').pop() || 'FILE').slice(0, 4).toUpperCase()) + '</div>';
+      var open = a.kind === 'link' ? '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.name) + '</a><div class="sz">External link</div>' : '<span class="fname" data-dl="' + i + '">' + esc(a.name) + '</span><div class="sz">' + fmtSize(a.size || 0) + ' · click to download</div>';
+      return '<div class="att">' + thumb + '<div class="att-body">' + open + '</div><span class="x" data-attdel="' + i + '">&times;</span></div>';
+    }).join('') || '<div class="empty" style="padding:8px">No attachments yet.</div>';
+
+    var flagsHtml = editing.flags.map(function (f, i) {
+      var isHigh = f.kind === 'high', resolved = f.status === 'resolved';
+      var cls = isHigh ? 'high' : 'low ' + (resolved ? 'resolved' : 'open');
+      var badge = isHigh ? '<span class="badge high">Highlight</span>' : (resolved ? '<span class="badge resolved">Resolved</span>' : '<span class="badge low">Lowlight</span>');
+      var foot = '';
+      if (!isHigh && !resolved) foot = '<div class="flag-foot"><button class="mini go" data-resolve="' + i + '">Mark Resolved</button><time>' + esc(f.created || '') + '</time></div>';
+      else foot = '<div class="flag-foot"><time>' + (resolved ? 'Resolved ' + esc(f.resolved || '') : esc(f.created || '')) + '</time></div>';
+      var resBlock = resolved && f.resolution ? '<div class="flag-res"><b>Resolution:</b> ' + esc(f.resolution) + '</div>' : '';
+      var resForm = f._resolving ? '<div class="inline-add" style="margin-top:8px"><input id="resInput" placeholder="How was it resolved?"><button class="mini go" data-confirmres="' + i + '">Done</button></div>' : '';
+      var dotc = isHigh ? 'var(--green)' : (resolved ? 'var(--green)' : 'var(--amber)');
+      return '<div class="flag ' + cls + '"><div class="flag-top"><span class="dot" style="background:' + dotc + '"></span><span class="it">' + esc(f.title) + '</span>' + badge + '<span class="x" data-isdel="' + i + '">&times;</span></div>' + (f.detail ? '<div class="flag-desc">' + esc(f.detail) + '</div>' : '') + resBlock + foot + resForm + '</div>';
+    }).join('') || '<div class="empty" style="padding:8px">No highlights or lowlights yet.</div>';
+    var logHtml = editing.log.slice().reverse().map(function (l) { return '<div class="log-item"><time>' + esc(l.time) + '</time>' + esc(l.text) + '</div>'; }).join('') || '<div class="empty" style="padding:8px">No activity yet.</div>';
+
+    function F(label, sub, id, val, ph, type) { return '<div class="field"><label>' + label + (sub ? '<span class="e">' + sub + '</span>' : '') + '</label><input id="' + id + '"' + (type ? ' type="' + type + '"' : '') + ' value="' + esc(val || '') + '" placeholder="' + (ph || '') + '"></div>'; }
+    function FD(label, sub, id, val, listId, ph) { return '<div class="field"><label>' + label + (sub ? '<span class="e">' + sub + '</span>' : '') + '</label><input id="' + id + '" list="' + listId + '" value="' + esc(val || '') + '" placeholder="' + (ph || '') + '"></div>'; }
+    function SEC(t, s, n) { return '<div class="sec-title"><span class="z">' + t + '</span>' + (s ? '<span class="e">' + s + '</span>' : '') + (n != null ? '<span class="n">' + n + '</span>' : '') + '</div>'; }
+
+    m.innerHTML = '<div class="overlay" id="ov"><div class="modal" id="md">'
+      + '<h2>' + (editing._isNew ? 'New Project' : 'Edit Project') + '</h2><div class="sub mono">' + code(editing.num) + '</div>'
+
+      + SEC('Project Information', 'Identity')
+      + F('Project Name', '', 'f_name', editing.name, 'e.g. XXX FT Production Test Bring-up')
+      + '<div class="row2">' + F('Product Name', '', 'f_product', editing.productName) + F('Product Line', 'PL', 'f_pl', editing.productLine) + '</div>'
+      + '<div class="row2">' + F('Basic Type', '', 'f_basictype', editing.basicType) + '<div class="field"><label>Division</label><select id="f_division">' + divOpts + '</select></div></div>'
+      + selField('Location', 'Where it is tested', 'f_location', editing.location, SUGGEST.location)
+
+      + '<hr class="sep">' + SEC('Team &amp; Owners', 'People')
+      + '<div class="row2">' + F('PJM', 'Project Manager', 'f_pjm', editing.pjm) + F('DMR PE', 'Product Engineer', 'f_pe', editing.dmrPE) + '</div>'
+      + '<div class="row2">' + F('DMR TE', 'Test Engineer', 'f_te', editing.dmrTE) + F('Test Process Owner', 'Process Owner', 'f_owner', editing.processOwner) + '</div>'
+
+      + '<hr class="sep">' + SEC('Test Setup', 'Equipment &amp; socket')
+      + '<div class="row2"><div class="field"><label>Equipment Type</label><select id="f_equip">' + equipOpts + '</select></div>' + selField('Equipment Sub-type', editing.equipType === 'prober' ? 'Prober type' : 'Handler type', 'f_subtype', editing.equipSubtype, subtypeArr) + '</div>'
+      + '<div class="row2">' + selField('Equipment Brand', 'Vendor', 'f_brand', editing.equipBrand, brandArr) + selField('Equipment Model', 'Depends on brand', 'f_model', editing.equipModel, modelArr) + '</div>'
+      + '<div class="row2">' + selField('Tester Platform', '', 'f_platform', editing.testerPlatform, SUGGEST.platform) + F('Parallelism', 'Site No.', 'f_parallel', editing.parallelism, 'e.g. 8 / 16 / 32', 'number') + '</div>'
+      + '<div class="row2">' + F('Site Pitch', '', 'f_pitch', editing.sitePitch, 'e.g. 27mm') + selField('Socket Brand', 'Vendor', 'f_socketbrand', editing.socketBrand, SUGGEST.socketBrand) + '</div>'
+      + '<div class="row2">' + selField('Socket Model', 'Series / technology', 'f_socketmodel', editing.socketModel, socketModelArr) + selField('Socket Pin Type', '', 'f_socketpin', editing.socketPinType, SUGGEST.socketPin) + '</div>'
+      + '<div class="row2">' + selField('Pad / Lead Material', '', 'f_material', editing.padLeadMaterial, SUGGEST.material) + selField('Temperature', '', 'f_temp', editing.temperature, SUGGEST.temp) + '</div>'
+
+      + '<hr class="sep">' + SEC('Schedule &amp; Status', 'Timeline')
+      + '<div class="row2">' + F('Request Day', '', 'f_request', editing.requestDate, '', 'date') + F('Target Day', '', 'f_date', editing.targetDate, '', 'date') + '</div>'
+      + '<div class="row2"><div class="field"><label>Status</label><select id="f_status">' + statusOpts + '</select></div><div class="field"><label>Priority</label><select id="f_prio">' + prioOpts + '</select></div></div>'
+      + '<div class="field"><label>Description / Notes</label><textarea id="f_notes" placeholder="Background, special requirements, risks…">' + esc(editing.notes) + '</textarea></div>'
+
+      + '<hr class="sep">' + SEC('Checklist', 'Drives progress', taskStat(editing).done + ' / ' + taskStat(editing).tot) + '<div class="box">' + tasksHtml + '<div class="inline-add"><input id="f_task" placeholder="Add a checklist item, press Enter… e.g. Program release / Correlation"></div></div>'
+
+      + '<hr class="sep">' + SEC('Attachments &amp; Files', 'Files / images / links', editing.attachments.length) + '<div class="box">' + attHtml + '</div>'
+      + '<div class="att-actions"><button class="mini" id="b_upload">Upload File / Image</button><button class="mini" id="b_addlink">Add Link</button><input type="file" id="f_file" multiple style="display:none"></div><div id="linkRow"></div>'
+
+      + '<hr class="sep">' + SEC('Highlights &amp; Lowlights', 'Status reporting', highCount(editing) + ' high / ' + openLows(editing) + ' open low') + '<div id="flagsList">' + flagsHtml + '</div>'
+      + '<div class="box" style="margin-top:9px"><div class="flagseg" style="margin-bottom:8px"><button type="button" id="fk_high" class="' + (editing._flagKind === 'high' ? 'on hi' : '') + '">Highlight</button><button type="button" id="fk_low" class="' + (editing._flagKind === 'low' ? 'on lo' : '') + '">Lowlight</button></div><input id="is_title" placeholder="' + (editing._flagKind === 'high' ? 'A win / good progress…' : 'A concern / risk / blocker…') + '" style="width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px"><textarea id="is_desc" placeholder="Details (optional)" style="width:100%;margin-top:7px;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;min-height:44px;resize:vertical"></textarea><div class="inline-add" style="justify-content:flex-end"><button class="mini go" id="b_addflag">Add ' + (editing._flagKind === 'high' ? 'Highlight' : 'Lowlight') + '</button></div></div>'
+
+      + '<hr class="sep">' + SEC('Activity Log', 'Progress notes', editing.log.length) + '<div class="box"><div class="inline-add"><input id="f_log" placeholder="Log a progress note, press Enter…"></div><div class="log" style="margin-top:9px">' + logHtml + '</div></div>'
+
+      + '<div class="modal-foot">' + (editing._isNew ? '' : '<button class="btn del" id="b_del">Delete</button>') + (editing._isNew ? '' : '<button class="btn" id="b_arch">' + (editing.archived ? 'Unarchive' : 'Archive') + '</button>') + '<div class="spacer"></div><button class="btn" id="b_cancel">Cancel</button><button class="btn btn-primary" id="b_save">Save</button></div>'
+
+      + '</div></div>';
+    bindModal(); loadThumbs();
+  }
+
+  function bindModal() {
+    var m = root.querySelector('#modalMount');
+    // Outside-click intentionally does NOT close the editor, to avoid losing unsaved input. Use Cancel/Save.
+    document.getElementById('b_cancel').addEventListener('click', closeEditor);
+    document.getElementById('b_save').addEventListener('click', saveFromForm);
+    if (!editing._isNew) document.getElementById('b_del').addEventListener('click', delProject);
+    if (!editing._isNew) document.getElementById('b_arch').addEventListener('click', archiveProject);
+    // equipment type / brand dependent re-render
+    document.getElementById('f_equip').addEventListener('change', function () { pullForm(); editing.equipSubtype = ''; editing.equipBrand = ''; editing.equipModel = ''; renderModal(); });
+    ['f_subtype', 'f_platform', 'f_socketpin', 'f_material', 'f_temp', 'f_location'].forEach(function (id) { var s = document.getElementById(id); if (s) s.addEventListener('change', function () { toggleOther(id); }); });
+    var fsb = document.getElementById('f_socketbrand');
+    if (fsb) fsb.addEventListener('change', function () {
+      toggleOther('f_socketbrand');
+      var brand = fsb.value === '__other__' ? '' : fsb.value;
+      var fsm = document.getElementById('f_socketmodel'); if (fsm) fsm.innerHTML = optsHtml(socketModelOpts(brand), '');
+      var fsmo = document.getElementById('f_socketmodel_other'); if (fsmo) { fsmo.style.display = 'none'; fsmo.value = ''; }
+    });
+    var fsmodel = document.getElementById('f_socketmodel'); if (fsmodel) fsmodel.addEventListener('change', function () { toggleOther('f_socketmodel'); });
+    var fb = document.getElementById('f_brand');
+    if (fb) fb.addEventListener('change', function () {
+      toggleOther('f_brand');
+      var brand = fb.value === '__other__' ? '' : fb.value;
+      var models = (EQUIP_DB[editing.equipType] && EQUIP_DB[editing.equipType][brand]) ? EQUIP_DB[editing.equipType][brand] : [];
+      var fm = document.getElementById('f_model'); if (fm) fm.innerHTML = optsHtml(models, '');
+      var fmo = document.getElementById('f_model_other'); if (fmo) { fmo.style.display = 'none'; fmo.value = ''; }
+    });
+    var fmodel = document.getElementById('f_model'); if (fmodel) fmodel.addEventListener('change', function () { toggleOther('f_model'); });
+    // checklist
+    Array.prototype.forEach.call(m.querySelectorAll('.task input[type=checkbox]'), function (cb) { cb.addEventListener('change', function () { pullForm(); editing.tasks[+cb.getAttribute('data-i')].done = cb.checked; renderModal(); }); });
+    Array.prototype.forEach.call(m.querySelectorAll('.task .x[data-del]'), function (x) { x.addEventListener('click', function () { pullForm(); editing.tasks.splice(+x.getAttribute('data-del'), 1); renderModal(); }); });
+    var tIn = document.getElementById('f_task'); if (tIn) tIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' && tIn.value.trim()) { pullForm(); editing.tasks.push({ text: tIn.value.trim(), done: false }); renderModal(); setTimeout(function () { var n = document.getElementById('f_task'); if (n) n.focus(); }, 0); } });
+    // attachments
+    document.getElementById('b_upload').addEventListener('click', function () { document.getElementById('f_file').click(); });
+    document.getElementById('f_file').addEventListener('change', onFiles);
+    document.getElementById('b_addlink').addEventListener('click', showLinkRow);
+    Array.prototype.forEach.call(m.querySelectorAll('.fname[data-dl]'), function (el) { el.addEventListener('click', function () { downloadAtt(editing.attachments[+el.getAttribute('data-dl')]); }); });
+    Array.prototype.forEach.call(m.querySelectorAll('.x[data-attdel]'), function (x) { x.addEventListener('click', async function () { pullForm(); var a = editing.attachments[+x.getAttribute('data-attdel')]; if (a.kind === 'file' && a.key) await fileDel(a.key); editing.attachments.splice(+x.getAttribute('data-attdel'), 1); renderModal(); }); });
+    // highlights / lowlights
+    document.getElementById('fk_high').addEventListener('click', function () { pullForm(); editing._flagKind = 'high'; renderModal(); });
+    document.getElementById('fk_low').addEventListener('click', function () { pullForm(); editing._flagKind = 'low'; renderModal(); });
+    document.getElementById('b_addflag').addEventListener('click', function () { var t = document.getElementById('is_title').value.trim(); if (!t) { document.getElementById('is_title').focus(); return; } pullForm(); editing.flags.push({ id: uid(), kind: editing._flagKind, title: t, detail: document.getElementById('is_desc').value.trim(), status: 'open', created: todayStr(), resolution: '', resolved: '' }); renderModal(); });
+    Array.prototype.forEach.call(m.querySelectorAll('[data-resolve]'), function (b) { b.addEventListener('click', function () { pullForm(); editing.flags[+b.getAttribute('data-resolve')]._resolving = true; renderModal(); setTimeout(function () { var n = document.getElementById('resInput'); if (n) n.focus(); }, 0); }); });
+    Array.prototype.forEach.call(m.querySelectorAll('[data-confirmres]'), function (b) { b.addEventListener('click', function () { pullForm(); var idx = +b.getAttribute('data-confirmres'), inp = document.getElementById('resInput'), f = editing.flags[idx]; f.resolution = inp ? inp.value.trim() : ''; f.status = 'resolved'; f.resolved = todayStr(); delete f._resolving; renderModal(); }); });
+    Array.prototype.forEach.call(m.querySelectorAll('.x[data-isdel]'), function (x) { x.addEventListener('click', function () { pullForm(); editing.flags.splice(+x.getAttribute('data-isdel'), 1); renderModal(); }); });
+    // log
+    var lIn = document.getElementById('f_log'); lIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' && lIn.value.trim()) { pullForm(); editing.log.push({ time: todayStr(), text: lIn.value.trim() }); renderModal(); setTimeout(function () { var n = document.getElementById('f_log'); if (n) n.focus(); }, 0); } });
+  }
+
+  function showLinkRow() {
+    pullForm();
+    var row = document.getElementById('linkRow');
+    row.innerHTML = '<div class="box" style="margin-top:9px"><input id="lk_name" placeholder="Name (e.g. Test Spec)" style="width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px"><div class="inline-add"><input id="lk_url" placeholder="https://…"><button class="mini go" id="lk_add">Add</button></div></div>';
+    document.getElementById('lk_url').focus();
+    document.getElementById('lk_add').addEventListener('click', function () { var u = document.getElementById('lk_url').value.trim(); if (!u) return; var nm = document.getElementById('lk_name').value.trim() || u; pullForm(); editing.attachments.push({ id: uid(), kind: 'link', name: nm, url: u }); renderModal(); });
+  }
+  async function onFiles(e) {
+    var files = Array.prototype.slice.call(e.target.files || []); pullForm();
+    for (var i = 0; i < files.length; i++) { var f = files[i]; if (f.size > MAX_FILE) { alert('"' + f.name + '" exceeds 3MB. Use "Add Link" to attach a cloud file instead.'); continue; } var dataUrl = await readFile(f); var key = 'att:' + uid(); await fileSet(key, dataUrl); editing.attachments.push({ id: uid(), kind: 'file', name: f.name, mime: f.type, size: f.size, key: key }); }
+    renderModal();
+  }
+  function readFile(f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(f); }); }
+  async function loadThumbs() { var imgs = root.querySelectorAll('.att-thumb[data-key]'); for (var i = 0; i < imgs.length; i++) { var k = imgs[i].getAttribute('data-key'), d = await fileGet(k); if (d) imgs[i].src = d; } }
+  async function downloadAtt(a) { var d = await fileGet(a.key); if (!d) { alert('File not found.'); return; } var el = document.createElement('a'); el.href = d; el.download = a.name; el.click(); }
+
+  function v(id) { var e = document.getElementById(id); return e ? e.value : ''; }
+  function pullForm() {
+    if (!document.getElementById('f_name')) return;
+    editing.name = v('f_name'); editing.productName = v('f_product'); editing.productLine = v('f_pl');
+    editing.basicType = v('f_basictype'); editing.division = v('f_division'); editing.location = vsel('f_location');
+    editing.pjm = v('f_pjm'); editing.dmrPE = v('f_pe'); editing.dmrTE = v('f_te'); editing.processOwner = v('f_owner');
+    editing.equipType = v('f_equip'); editing.equipSubtype = vsel('f_subtype'); editing.equipBrand = vsel('f_brand'); editing.equipModel = vsel('f_model');
+    editing.testerPlatform = vsel('f_platform'); editing.parallelism = v('f_parallel'); editing.sitePitch = v('f_pitch');
+    editing.socketBrand = vsel('f_socketbrand'); editing.socketModel = vsel('f_socketmodel'); editing.socketPinType = vsel('f_socketpin'); editing.padLeadMaterial = vsel('f_material'); editing.temperature = vsel('f_temp');
+    editing.requestDate = v('f_request'); editing.targetDate = v('f_date');
+    editing.status = v('f_status'); editing.priority = v('f_prio'); editing.notes = v('f_notes');
+  }
+  async function saveFromForm() {
+    pullForm();
+    if (!editing.name.trim()) { var n = document.getElementById('f_name'); n.focus(); n.style.borderColor = '#BE4528'; return; }
+    if (editing.status === 'done') { if (!editing.completedDate) editing.completedDate = todayStr(); } else { editing.completedDate = ''; }
+    var clean = JSON.parse(JSON.stringify(editing)); delete clean._isNew; delete clean._flagKind; (clean.flags || []).forEach(function (f) { delete f._resolving; });
+    var idx = -1; for (var i = 0; i < DATA.projects.length; i++) { if (DATA.projects[i].id === clean.id) { idx = i; break; } }
+    if (idx >= 0) DATA.projects[idx] = clean; else DATA.projects.push(clean);
+    await save(DATA); closeEditor(); render();
+  }
+  async function delProject() {
+    if (!confirm('Delete this project and its attachments?')) return;
+    for (var i = 0; i < (editing.attachments || []).length; i++) { var a = editing.attachments[i]; if (a.kind === 'file' && a.key) await fileDel(a.key); }
+    DATA.projects = DATA.projects.filter(function (p) { return p.id !== editing.id; }); await save(DATA); closeEditor(); render();
+  }
+  async function archiveProject() {
+    pullForm();
+    editing.archived = !editing.archived; editing.archivedDate = editing.archived ? todayStr() : '';
+    if (editing.archived && editing.status === 'done' && !editing.completedDate) editing.completedDate = todayStr();
+    var clean = JSON.parse(JSON.stringify(editing)); delete clean._isNew; delete clean._flagKind; (clean.flags || []).forEach(function (f) { delete f._resolving; });
+    var idx = -1; for (var i = 0; i < DATA.projects.length; i++) { if (DATA.projects[i].id === clean.id) { idx = i; break; } }
+    if (idx >= 0) DATA.projects[idx] = clean; else DATA.projects.push(clean);
+    await save(DATA); closeEditor(); render();
+  }
+  function download(blob, name) { var url = URL.createObjectURL(blob); var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000); }
+  function exportModal(title, filename, text, mime) {
+    var m = root.querySelector('#modalMount');
+    m.innerHTML = '<div class="overlay" id="exov"><div class="modal" id="exmd" style="max-width:580px">'
+      + '<h2>' + title + '</h2><div class="sub mono">' + esc(filename) + '</div>'
+      + '<p style="font-size:12.5px;color:var(--soft);line-height:1.6;margin:8px 0 12px">If <b>Download</b> does nothing, the preview sandbox is blocking file saving &mdash; use <b>Copy</b> and paste into a new file, or open this tracker in its own browser tab where downloads work normally.</p>'
+      + '<textarea id="exTxt" readonly style="width:100%;height:210px;font-family:ui-monospace,monospace;font-size:11.5px;line-height:1.5;padding:10px;border:1px solid var(--line2);border-radius:9px;background:var(--surface2);white-space:pre;overflow:auto;color:var(--ink)"></textarea>'
+      + '<div class="modal-foot"><div class="spacer"></div><button class="btn" id="exClose">Close</button><button class="btn" id="exCopy">Copy</button><button class="btn btn-primary" id="exDl">Download</button></div>'
+      + '</div></div>';
+    document.getElementById('exTxt').value = text;
+    document.getElementById('exov').addEventListener('click', function (e) { if (e.target.id === 'exov') m.innerHTML = ''; });
+    document.getElementById('exClose').addEventListener('click', function () { m.innerHTML = ''; });
+    document.getElementById('exDl').addEventListener('click', function () { download(new Blob([text], { type: mime }), filename); });
+    document.getElementById('exCopy').addEventListener('click', function () {
+      var ta = document.getElementById('exTxt'); ta.focus(); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      if (!ok && navigator.clipboard) { try { navigator.clipboard.writeText(text); ok = true; } catch (e) {} }
+      var b = document.getElementById('exCopy'); b.textContent = ok ? 'Copied!' : 'Press Ctrl/Cmd+C'; setTimeout(function () { b.textContent = 'Copy'; }, 1600);
+    });
+  }
+  function exportData() { exportModal('Backup (JSON)', 'dmr-tracker-backup-' + todayStr() + '.json', JSON.stringify(DATA, null, 2), 'application/json'); }
+  function importModal() {
+    var m = root.querySelector('#modalMount');
+    m.innerHTML = '<div class="overlay" id="imov"><div class="modal" id="immd" style="max-width:560px">'
+      + '<h2>Import Data</h2><div class="sub mono">from a JSON backup</div>'
+      + '<p style="font-size:12.5px;color:var(--soft);line-height:1.6;margin:8px 0 12px">Choose a JSON file exported via <b>Backup</b> (or paste its contents). <b>Merge</b> adds its projects to yours (duplicates are skipped, new ones are renumbered). <b>Replace</b> overwrites all current data.</p>'
+      + '<input type="file" id="imFile" accept="application/json,.json" style="font:inherit;font-size:13px;width:100%;padding:8px;border:1px solid var(--line2);border-radius:9px;background:var(--surface2)">'
+      + '<div style="text-align:center;color:var(--faint);font-size:11px;margin:9px 0;font-family:ui-monospace,monospace">\u2014 or paste JSON \u2014</div>'
+      + '<textarea id="imTxt" placeholder="Paste backup JSON here\u2026" style="width:100%;height:140px;font-family:ui-monospace,monospace;font-size:11.5px;line-height:1.5;padding:10px;border:1px solid var(--line2);border-radius:9px;background:var(--surface2);color:var(--ink);white-space:pre;overflow:auto"></textarea>'
+      + '<p style="font-size:11px;color:var(--faint);line-height:1.55;margin:10px 0 0">Note: uploaded file attachments are stored locally and are not included in JSON backups; only attachment names and links transfer between people.</p>'
+      + '<div class="modal-foot"><div class="spacer"></div><button class="btn" id="imClose">Cancel</button><button class="btn del" id="imReplace">Replace</button><button class="btn btn-primary" id="imMerge">Merge</button></div>'
+      + '</div></div>';
+    document.getElementById('imov').addEventListener('click', function (e) { if (e.target.id === 'imov') m.innerHTML = ''; });
+    document.getElementById('imClose').addEventListener('click', function () { m.innerHTML = ''; });
+    document.getElementById('imFile').addEventListener('change', function (e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { document.getElementById('imTxt').value = r.result; }; r.readAsText(f); });
+    document.getElementById('imMerge').addEventListener('click', function () { doImport(document.getElementById('imTxt').value, 'merge'); });
+    document.getElementById('imReplace').addEventListener('click', function () { if (confirm('Replace ALL current data with the imported file? This cannot be undone. Consider clicking Backup first.')) doImport(document.getElementById('imTxt').value, 'replace'); });
+  }
+  async function doImport(text, mode) {
+    if (!text || !text.trim()) { alert('Please choose a file or paste JSON first.'); return; }
+    var parsed;
+    try { parsed = JSON.parse(text); } catch (e) { alert('Invalid JSON - could not read the backup.'); return; }
+    var incoming = Array.isArray(parsed) ? { projects: parsed } : parsed;
+    if (!incoming || !Array.isArray(incoming.projects)) { alert('This does not look like a tracker backup (no "projects" found).'); return; }
+    migrate({ projects: incoming.projects });
+    if (mode === 'replace') {
+      var maxNum = incoming.projects.reduce(function (a, p) { return Math.max(a, p.num || 0); }, 0);
+      DATA = { seq: Math.max(incoming.seq || 0, maxNum), projects: incoming.projects };
+      await save(DATA); root.querySelector('#modalMount').innerHTML = ''; render();
+      alert('Imported ' + incoming.projects.length + ' project(s). All previous data was replaced.');
+      return;
+    }
+    var existing = {}; DATA.projects.forEach(function (p) { existing[p.id] = true; });
+    var added = 0, skipped = 0;
+    incoming.projects.forEach(function (p) {
+      if (existing[p.id]) { skipped++; return; }
+      DATA.seq += 1; p.num = DATA.seq; DATA.projects.push(p); existing[p.id] = true; added++;
+    });
+    await save(DATA); root.querySelector('#modalMount').innerHTML = ''; render();
+    alert('Merged: ' + added + ' project(s) added' + (skipped ? ', ' + skipped + ' duplicate(s) skipped' : '') + '.');
+  }
+  function csvCell(v) { v = (v == null ? '' : String(v)); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function exportCSV() {
+    var cols = ['Code', 'Project Name', 'Product Name', 'Product Line', 'Basic Type', 'Division', 'Location',
+      'PJM', 'DMR PE', 'DMR TE', 'Test Process Owner',
+      'Equipment Type', 'Sub-type', 'Equipment Brand', 'Equipment Model', 'Tester Platform', 'Parallelism (Site No.)', 'Site Pitch', 'Socket Brand', 'Socket Model', 'Socket Pin Type', 'Pad/Lead Material', 'Temperature',
+      'Request Day', 'Target Day', 'Completed', 'Status', 'Priority', 'Progress',
+      'Open Lowlights', 'Open Lowlight List', 'Resolved Lowlights', 'Highlights', 'Archived', 'Notes'];
+    var rows = [cols];
+    DATA.projects.forEach(function (p) {
+      var ts = taskStat(p), st = findStat(p.status), pr = findPrio(p.priority);
+      var openList = (p.flags || []).filter(function (f) { return f.kind === 'low' && f.status === 'open'; }).map(function (f) { return f.title; }).join('; ');
+      var resN = (p.flags || []).filter(function (f) { return f.kind === 'low' && f.status === 'resolved'; }).length;
+      rows.push([code(p.num), p.name || '', p.productName || '', p.productLine || '', p.basicType || '', p.division || '', p.location || '',
+        p.pjm || '', p.dmrPE || '', p.dmrTE || '', p.processOwner || '',
+        equipLabel(p.equipType), p.equipSubtype || '', p.equipBrand || '', p.equipModel || '', p.testerPlatform || '', p.parallelism || '', p.sitePitch || '', p.socketBrand || '', p.socketModel || '', p.socketPinType || '', p.padLeadMaterial || '', p.temperature || '',
+        p.requestDate || '', p.targetDate || '', p.completedDate || '', st.label, pr.label, ts.tot ? (ts.done + '/' + ts.tot) : '',
+        openLows(p), openList, resN, highCount(p), p.archived ? 'Yes' : 'No', p.notes || '']);
+    });
+    var csv = '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+    exportModal('Export CSV', 'dmr-test-projects-' + todayStr() + '.csv', csv, 'text/csv;charset=utf-8;');
+  }
+
+  Array.prototype.forEach.call(root.querySelectorAll('#viewSeg button'), function (b) { b.addEventListener('click', function () { switchView(b.getAttribute('data-v')); }); });
+  root.querySelector('#addBtn').addEventListener('click', function () { openEditor(null); });
+  root.querySelector('#exportCsvBtn').addEventListener('click', exportCSV);
+  root.querySelector('#backupBtn').addEventListener('click', exportData);
+  root.querySelector('#importBtn').addEventListener('click', importModal);
+  root.querySelector('#search').addEventListener('input', function (e) { FILTER.q = e.target.value; renderFilters(); renderBoard(); renderList(); });
+  (async function init() { DATA = await load(); if (!DATA.projects) DATA = { seq: 0, projects: [] }; migrate(DATA); render(); })();
+})();
+</script>
+</div>
+</body>
+</html>
